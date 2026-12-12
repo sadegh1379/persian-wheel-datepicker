@@ -54,22 +54,29 @@ type DatepickerInputProps = Omit<InputProps, 'onClick' | 'onKeyDown' | 'value' |
 type DatepickerModalProps = Omit<ModalProps, 'isOpen' | 'onClose' | 'children' | 'ariaLabel' | 'closeLabel'>;
 type DatepickerButtonProps = Omit<ButtonProps, 'onClick' | 'children'>;
 
-interface DatepickerProps
-  extends Omit<
-    WheelPickerProps,
-    'onChange' | 'items' | 'containerClassName' | 'label' | 'value'
-  > {
+interface PickerProps extends Omit<
+  WheelPickerProps,
+  'onChange' | 'items' | 'containerClassName' | 'label' | 'value'
+> {
   value?: string;
   defaultValue?: string;
-  onChange?: (date: string) => void;
-  minYear?: number;
-  maxYear?: number;
   className?: string;
-  calendarType?: CalendarType;
-  displayFormat?: DisplayFormat;
   input?: DatepickerInputProps;
   modal?: DatepickerModalProps;
   button?: DatepickerButtonProps;
+}
+
+interface DatepickerProps extends PickerProps {
+  onChange?: (date: string) => void;
+  minYear?: number;
+  maxYear?: number;
+  calendarType?: CalendarType;
+  displayFormat?: DisplayFormat;
+}
+
+interface TimepickerProps extends PickerProps {
+  onChange?: (time: string) => void;
+  locale?: 'fa' | 'en';
 }
 
 export type {
@@ -77,6 +84,7 @@ export type {
   InputProps,
   ButtonProps,
   DatepickerProps,
+  TimepickerProps,
   ModalProps,
   DatepickerButtonProps,
   DatepickerInputProps,

@@ -81,6 +81,30 @@ function App() {
 />
 ```
 
+### Time Picker
+
+```tsx
+import { WheelTimePicker } from 'persian-wheel-datepicker';
+import 'persian-wheel-datepicker/dist/index.css';
+
+<WheelTimePicker
+  defaultValue="14:30"
+  onChange={time => console.log(time)}
+  locale="en"
+  input={{ label: 'Start time' }}
+/>;
+```
+
+`WheelTimePicker` uses separate hour and minute wheels. It accepts and emits
+zero-padded 24-hour values from `00:00` through `23:59`. Use `defaultValue`
+for an uncontrolled picker or `value` and `onChange` to control it. The input
+stays empty until a time is supplied or confirmed, and an empty picker opens
+on the current local time. Closing the dialog discards pending edits.
+
+The default locale is `fa` for Persian labels. Set `locale="en"` for English
+labels. The time picker supports the same `input`, `modal`, `button`, and wheel
+styling props as the date picker.
+
 ## Props
 
 The picker accepts all four supported separators for `value` and `defaultValue`.

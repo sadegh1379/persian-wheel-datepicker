@@ -27,7 +27,7 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 
 const { act, createElement: h } = require('react');
 const { createRoot } = require('react-dom/client');
-const { WheelDatePicker } = require('../src/index');
+const { WheelDatePicker, WheelTimePicker } = require('../src/index');
 const Wheel = require('../src/components/wheel-picker/wheel-picker').default;
 const Modal = require('../src/components/modal/modal').default;
 const Input = require('../src/components/input/input').default;
@@ -66,6 +66,46 @@ const key = (element, name, shiftKey = false) => act(() => element.dispatchEvent
 const dialog = container => container.querySelector('[role="dialog"]');
 const wheel = (container, label) => container.querySelector(`[role="spinbutton"][aria-label="${label}"]`);
 const confirm = container => click(container.querySelector('.wd-datepicker-confirm-button'));
+
+test('time picker cancels draft changes and confirms zero-padded 24-hour values', () => {
+  const changes = [];
+  const { container } = mount(h(WheelTimePicker, {
+    defaultValue: '00:00', locale: 'en', onChange: value => changes.push(value)
+  }));
+  const input = container.querySelector('input');
+  input.focus();
+  key(input, 'Enter');
+  key(wheel(container, 'Hour'), 'End');
+  key(wheel(container, 'Hour'), 'Escape');
+  assert.equal(input.value, '00:00');
+  assert.deepEqual(changes, []);
+  assert.equal(document.activeElement, input);
+
+  click(input);
+  key(wheel(container, 'Hour'), 'End');
+  key(wheel(container, 'Minute'), 'End');
+  confirm(container);
+  assert.equal(input.value, '23:59');
+  assert.deepEqual(changes, ['23:59']);
+});
+
+test('controlled time picker validates values and synchronizes an open dialog', () => {
+  const changes = [];
+  const props = { onChange: value => changes.push(value) };
+  const { container, render } = mount(h(WheelTimePicker, { ...props, value: '24:00' }));
+  const input = container.querySelector('input');
+  assert.equal(input.value, '');
+  click(input);
+  render(h(WheelTimePicker, { ...props, value: '09:05' }));
+  assert.equal(wheel(container, 'ساعت').getAttribute('aria-valuetext'), '09');
+  key(wheel(container, 'دقیقه'), 'ArrowUp');
+  confirm(container);
+  assert.deepEqual(changes, ['09:06']);
+  assert.equal(input.value, '09:05');
+  click(input);
+  render(h(WheelTimePicker, { ...props, value: '09:05', input: { disabled: true } }));
+  assert.equal(dialog(container), null);
+});
 
 test('Gregorian dates validate leap years, early years and malformed input', () => {
   assert.equal(gregorian.parseGregorianDate('1900/02/29'), null);
