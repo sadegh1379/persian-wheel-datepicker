@@ -1,42 +1,23 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  formatGregorianDate,
-  getCurrentGregorianDate,
-  getDaysInGregorianMonth,
-  isValidGregorianDate,
-  parseGregorianDate,
-  type GregorianDate
-} from '../../utils/gregorian-date';
-import {
-  formatJalaliDate,
-  getCurrentJalaliDate,
-  getDaysInJalaliMonth,
-  isValidJalaliDate,
-  parseJalaliDate,
-  type JalaliDate
-} from '../../utils/jalali-date';
+﻿import React, { useEffect, useMemo, useState } from 'react';
+import { gregorianToJalali, jalaliToGregorian } from '../../utils/jalali-date';
 import Button from '../button/button';
 import Input from '../input/input';
 import Modal from '../modal/modal';
-import { DatepickerProps } from '../types';
+import type { DatepickerProps } from '../types';
 import WheelPicker from '../wheel-picker/wheel-picker';
-import {
-  jalaliMonths,
-  gregorianMonths,
-  DEFAULT_MIN_YEARS,
-  formatDate,
-  formatDateWithFormat,
-  isValidDate,
-  getDaysInMonth,
-  getValidInitialDate,
-  generateYears,
-  generateDays,
-  getMonthIndex
-} from './helper';
+import { DEFAULT_MIN_YEARS, gregorianMonths, jalaliMonths } from './constants/constants';
+import { clampDate, getCurrentDate, getDaysInMonth, isValidDate, parseDate, type CalendarDate, type CalendarType } from './helper/date-utils';
+import { formatDateWithCustomFormat } from './helper/format-utils';
+import { generateDays, generateYears } from './helper/wheel-utils';
 import './datepicker.css';
+
+function validYear(year: number | undefined, fallback: number): number {
+  return year !== undefined && Number.isInteger(year) && year >= 1 && year <= 9999 ? year : fallback;
+}
 
 const WheelDatePicker: React.FC<DatepickerProps> = ({
   value,
+  defaultValue,
   onChange,
   minYear: minYearProp,
   maxYear: maxYearProp,
@@ -48,162 +29,114 @@ const WheelDatePicker: React.FC<DatepickerProps> = ({
   button,
   ...wheelPickerProps
 }) => {
-  // Set RTL based on calendar type
   const rtl = calendarType === 'jalali';
-
-  // Select months array based on calendar type
-  const months = useMemo(() => {
-    return calendarType === 'jalali' ? jalaliMonths : gregorianMonths;
-  }, [calendarType]);
-
-  // Set maxYear based on calendar type
-  const maxYear = useMemo(() => {
-    if (typeof maxYearProp === 'number') return maxYearProp;
-    return calendarType === 'jalali' ? getCurrentJalaliDate().year : getCurrentGregorianDate().year;
-  }, [calendarType, maxYearProp]);
-
-  // Set minYear based on calendar type
-  const minYear = useMemo(() => {
-    if (typeof minYearProp === 'number') return minYearProp;
-    return DEFAULT_MIN_YEARS[calendarType as keyof typeof DEFAULT_MIN_YEARS];
-  }, [calendarType, minYearProp]);
-
-  // Always return a valid date object
-  const getValidInitial = () => {
-    return getValidInitialDate(value, calendarType, displayFormat);
-  };
-
-  // State for the selected value (committed)
-  const [selected, setSelected] = useState<JalaliDate | GregorianDate>(getValidInitial);
-
-  // State for modal open/close
-  const [modalOpen, setModalOpen] = useState(false);
-
-  // State for the value being picked in modal (not committed until Set)
-  const [temp, setTemp] = useState<JalaliDate | GregorianDate>(selected);
-
-  // Update selected and temp when value prop or displayFormat changes
-  useEffect(() => {
-    const newSelected = getValidInitial();
-    setSelected(newSelected);
-    setTemp(newSelected);
-  }, [value, displayFormat]);
-
-  // Generate years array
-  const years = useMemo(() => {
-    return generateYears(minYear, maxYear);
-  }, [minYear, maxYear]);
-
-  // Generate days in month based on calendar type
-  const daysInMonth = useMemo(() => {
-    return getDaysInMonth(temp, calendarType);
-  }, [temp, calendarType]);
-
-  const days = useMemo(() => {
-    return generateDays(daysInMonth);
-  }, [daysInMonth]);
-
-  // Update temp.day if overflow
-  useEffect(() => {
-    if (temp.day > daysInMonth) setTemp(t => ({ ...t, day: daysInMonth }));
-  }, [daysInMonth, temp.day]);
-
-  // Handlers for wheel pickers in modal
-  const handleYearChange = (val: string) => setTemp(t => ({ ...t, year: Number(val) }));
-  const handleMonthChange = (val: string) =>
-    setTemp(t => ({
-      ...t,
-      month: getMonthIndex(val, calendarType)
-    }));
-  const handleDayChange = (val: string) => setTemp(t => ({ ...t, day: Number(val) }));
-
-  // Handle Set/Cancel
-  const handleSet = () => {
-    setSelected(temp);
-    setModalOpen(false);
-    if (isValidDate(temp, calendarType)) {
-      const dateString = formatDateWithFormat(temp, calendarType, displayFormat);
-      onChange?.(dateString);
+  const months = rtl ? jalaliMonths : gregorianMonths;
+  const today = getCurrentDate(calendarType);
+  const maxYear = validYear(maxYearProp, Math.max(today.year, validYear(minYearProp, today.year)));
+  const minYear = Math.min(validYear(minYearProp, DEFAULT_MIN_YEARS[calendarType]), maxYear);
+  const [stored, setStored] = useState<{ date: CalendarDate | null; calendar: CalendarType }>(() => ({
+    date: parseDate(defaultValue, calendarType),
+    calendar: calendarType
+  }));
+  const selected = useMemo(() => {
+    let date = value === undefined ? stored.date : parseDate(value, calendarType);
+    if (date && value === undefined && stored.calendar !== calendarType) {
+      const convert = calendarType === 'jalali' ? gregorianToJalali : jalaliToGregorian;
+      date = convert(date.year, date.month, date.day);
     }
+    return date && isValidDate(date, calendarType) && date.year >= minYear && date.year <= maxYear
+      ? date
+      : null;
+  }, [value, stored, calendarType, minYear, maxYear]);
+
+  const [draft, setDraft] = useState<CalendarDate | null>(null);
+  const isOpen = draft !== null && !input?.disabled;
+  const resetDraft = () => clampDate(selected ?? today, calendarType, minYear, maxYear);
+  const { year: todayYear, month: todayMonth, day: todayDay } = today;
+
+  useEffect(() => {
+    setDraft(current => current && clampDate(
+      selected ?? { year: todayYear, month: todayMonth, day: todayDay },
+      calendarType,
+      minYear,
+      maxYear
+    ));
+  }, [selected, todayYear, todayMonth, todayDay, calendarType, minYear, maxYear]);
+
+  useEffect(() => {
+    if (input?.disabled) setDraft(null);
+  }, [input?.disabled]);
+
+  const years = useMemo(() => generateYears(minYear, maxYear), [minYear, maxYear]);
+  const current = draft && clampDate(draft, calendarType, minYear, maxYear);
+  const dayCount = current ? getDaysInMonth(current, calendarType) : 0;
+  const days = useMemo(() => generateDays(dayCount), [dayCount]);
+  const pickerLabel = rtl ? 'انتخاب تاریخ' : 'Choose date';
+
+  const update = (field: keyof CalendarDate, next: number) => {
+    setDraft(previous => previous && clampDate({ ...previous, [field]: next }, calendarType, minYear, maxYear));
   };
-  const handleCancel = () => {
-    setTemp(selected);
-    setModalOpen(false);
+
+  const confirm = () => {
+    if (!current || !isValidDate(current, calendarType)) return;
+    if (value === undefined) setStored({ date: current, calendar: calendarType });
+    setDraft(null);
+    onChange?.(formatDateWithCustomFormat(current, displayFormat));
   };
 
-  // Display value for input
-  const displayValue = useMemo(() => {
-    if (!value) return '';
-    return formatDateWithFormat(selected, calendarType, displayFormat);
-  }, [selected, calendarType, displayFormat, value]);
-
-  // Create wheel picker components
-  const dayWheel = (
-    <WheelPicker
-      items={days}
-      onChange={handleDayChange}
-      value={temp.day.toString()}
-      containerClassName={'wd-datepicker-wheel-container'}
-      visibleCount={3}
-      {...wheelPickerProps}
-    />
-  );
-
-  const monthWheel = (
-    <WheelPicker
-      items={months}
-      onChange={handleMonthChange}
-      value={months[temp.month - 1]}
-      containerClassName={'wd-datepicker-wheel-container'}
-      visibleCount={3}
-      {...wheelPickerProps}
-    />
-  );
-
-  const yearWheel = (
-    <WheelPicker
-      items={years}
-      onChange={handleYearChange}
-      value={temp.year.toString()}
-      containerClassName={'wd-datepicker-wheel-container'}
-      visibleCount={3}
-      {...wheelPickerProps}
-    />
-  );
-
-  // Order wheels based on RTL setting
-  const wheelOrder =
-    calendarType === 'miladi'
-      ? [yearWheel, monthWheel, dayWheel]
-      : [dayWheel, monthWheel, yearWheel];
+  const columns = current && {
+    year: { items: years, value: String(current.year), label: rtl ? 'سال' : 'Year' },
+    month: { items: months, value: months[current.month - 1], label: rtl ? 'ماه' : 'Month' },
+    day: { items: days, value: String(current.day), label: rtl ? 'روز' : 'Day' }
+  };
+  const order: (keyof CalendarDate)[] = rtl ? ['day', 'month', 'year'] : ['year', 'month', 'day'];
+  const open = () => {
+    if (!input?.disabled) setDraft(resetDraft());
+  };
 
   return (
     <>
       <Input
-        name={input?.name}
-        value={displayValue}
-        onClick={() => setModalOpen(true)}
-        label={input?.label}
         rtl={rtl}
         {...input}
+        value={selected ? formatDateWithCustomFormat(selected, displayFormat) : ''}
+        aria-label={input?.label || pickerLabel}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        onClick={open}
+        onKeyDown={event => {
+          if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            open();
+          }
+        }}
       />
       <Modal
-        placement="bottom"
-        title={modal?.title}
-        isOpen={modalOpen}
-        onClose={handleCancel}
+        ariaLabel={pickerLabel}
+        closeLabel={rtl ? 'بستن' : 'Close'}
         rtl={rtl}
         {...modal}
+        isOpen={isOpen}
+        onClose={() => setDraft(null)}
       >
         <div className={`wd-datepicker-modal-content ${rtl ? 'wd-datepicker-rtl' : ''}`}>
-          <div className={`wd-datepicker-wheels-container ${className || ''}`}>{wheelOrder}</div>
+          <div className={`wd-datepicker-wheels-container ${className || ''}`}>
+            {columns && order.map(field => (
+              <WheelPicker
+                key={field}
+                {...wheelPickerProps}
+                {...columns[field]}
+                containerClassName="wd-datepicker-wheel-container"
+                onChange={item => update(field, field === 'month' ? months.indexOf(item) + 1 : Number(item))}
+              />
+            ))}
+          </div>
           <Button
-            className="wd-datepicker-confirm-button"
-            size="medium"
-            onClick={handleSet}
-            {...button}
+            size={button?.size}
+            className={`wd-datepicker-confirm-button ${button?.className || ''}`.trim()}
+            onClick={confirm}
           >
-            {button?.text ? button.text : calendarType === 'jalali' ? 'تایید' : 'set'}
+            {button?.text || (rtl ? 'تایید' : 'set')}
           </Button>
         </div>
       </Modal>

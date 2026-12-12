@@ -1,108 +1,38 @@
-import {
-  formatGregorianDate,
-  getCurrentGregorianDate,
-  getDaysInGregorianMonth,
-  isValidGregorianDate,
-  parseGregorianDate,
-  type GregorianDate
-} from '../../../utils/gregorian-date';
-import {
-  formatJalaliDate,
-  getCurrentJalaliDate,
-  getDaysInJalaliMonth,
-  isValidJalaliDate,
-  parseJalaliDate,
-  type JalaliDate
-} from '../../../utils/jalali-date';
-import {
-  formatDateWithCustomFormat,
-  parseDateWithCustomFormat,
-  type DisplayFormat
-} from './format-utils';
+import { getCurrentGregorianDate, getDaysInGregorianMonth, isValidGregorianDate } from '../../../utils/gregorian-date';
+import { getCurrentJalaliDate, getDaysInJalaliMonth, isValidJalaliDate, type JalaliDate } from '../../../utils/jalali-date';
+import { parseDateWithCustomFormat, type DisplayFormat } from './format-utils';
 
 export type CalendarType = 'jalali' | 'miladi';
+export type CalendarDate = JalaliDate;
 
-export const getCurrentDate = (calendarType: CalendarType): JalaliDate | GregorianDate => {
-  return calendarType === 'jalali' ? getCurrentJalaliDate() : getCurrentGregorianDate();
-};
+export function getCurrentDate(calendar: CalendarType): CalendarDate {
+  return calendar === 'jalali' ? getCurrentJalaliDate() : getCurrentGregorianDate();
+}
 
-export const parseDate = (
-  value: string,
-  calendarType: CalendarType
-): JalaliDate | GregorianDate | null => {
-  return calendarType === 'jalali' ? parseJalaliDate(value) : parseGregorianDate(value);
-};
+export function isValidDate(date: CalendarDate, calendar: CalendarType): boolean {
+  return calendar === 'jalali' ? isValidJalaliDate(date) : isValidGregorianDate(date);
+}
 
-export const formatDate = (
-  date: JalaliDate | GregorianDate,
-  calendarType: CalendarType
-): string => {
-  if (calendarType === 'jalali') {
-    return isValidJalaliDate(date as JalaliDate) ? formatJalaliDate(date as JalaliDate) : '';
-  } else {
-    return isValidGregorianDate(date as GregorianDate)
-      ? formatGregorianDate(date as GregorianDate)
-      : '';
+const inputFormats: DisplayFormat[] = ['default', 'dash', 'dot', 'space'];
+
+export function parseDate(value: string | undefined, calendar: CalendarType): CalendarDate | null {
+  if (!value) return null;
+  for (const candidate of inputFormats) {
+    const date = parseDateWithCustomFormat(value, candidate);
+    if (date && isValidDate(date, calendar)) return date;
   }
-};
+  return null;
+}
 
-export const formatDateWithFormat = (
-  date: JalaliDate | GregorianDate,
-  calendarType: CalendarType,
-  format: DisplayFormat
-): string => {
-  if (calendarType === 'jalali') {
-    return isValidJalaliDate(date as JalaliDate)
-      ? formatDateWithCustomFormat(date, calendarType, format)
-      : '';
-  } else {
-    return isValidGregorianDate(date as GregorianDate)
-      ? formatDateWithCustomFormat(date, calendarType, format)
-      : '';
+export function getDaysInMonth({ year, month }: CalendarDate, calendar: CalendarType): number {
+  return calendar === 'jalali' ? getDaysInJalaliMonth(year, month) : getDaysInGregorianMonth(year, month);
+}
+
+export function clampDate(date: CalendarDate, calendar: CalendarType, minYear: number, maxYear: number): CalendarDate {
+  if (date.year < minYear) return { year: minYear, month: 1, day: 1 };
+  if (date.year > maxYear) {
+    const lastMonth = { year: maxYear, month: 12, day: 1 };
+    return { ...lastMonth, day: getDaysInMonth(lastMonth, calendar) };
   }
-};
-
-export const parseDateWithFormat = (
-  value: string,
-  calendarType: CalendarType,
-  format: DisplayFormat
-): JalaliDate | GregorianDate | null => {
-  // First try to parse with the specified format
-  const parsedWithFormat = parseDateWithCustomFormat(value, calendarType, format);
-  if (parsedWithFormat) return parsedWithFormat;
-
-  // Fallback to default parsing if format parsing fails
-  return parseDate(value, calendarType);
-};
-
-export const isValidDate = (
-  date: JalaliDate | GregorianDate,
-  calendarType: CalendarType
-): boolean => {
-  return calendarType === 'jalali'
-    ? isValidJalaliDate(date as JalaliDate)
-    : isValidGregorianDate(date as GregorianDate);
-};
-
-export const getDaysInMonth = (
-  date: JalaliDate | GregorianDate,
-  calendarType: CalendarType
-): number => {
-  if (calendarType === 'jalali') {
-    return getDaysInJalaliMonth((date as JalaliDate).year, (date as JalaliDate).month);
-  } else {
-    return getDaysInGregorianMonth((date as GregorianDate).year, (date as GregorianDate).month);
-  }
-};
-
-export const getValidInitialDate = (
-  value: string | undefined,
-  calendarType: CalendarType,
-  format: DisplayFormat = 'default'
-): JalaliDate | GregorianDate => {
-  if (value) {
-    const parsed = parseDateWithFormat(value, calendarType, format);
-    if (parsed) return parsed;
-  }
-  return getCurrentDate(calendarType);
-};
+  return { ...date, day: Math.min(date.day, getDaysInMonth(date, calendar)) };
+}

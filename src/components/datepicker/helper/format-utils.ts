@@ -5,10 +5,9 @@ export type DisplayFormat = 'default' | 'dash' | 'dot' | 'space';
 
 export const formatDateWithCustomFormat = (
   date: JalaliDate | GregorianDate,
-  calendarType: 'jalali' | 'miladi',
   format: DisplayFormat = 'default'
 ): string => {
-  const year = date.year.toString();
+  const year = date.year.toString().padStart(4, '0');
   const month = date.month.toString().padStart(2, '0');
   const day = date.day.toString().padStart(2, '0');
 
@@ -27,7 +26,6 @@ export const formatDateWithCustomFormat = (
 
 export const parseDateWithCustomFormat = (
   dateString: string,
-  calendarType: 'jalali' | 'miladi',
   format: DisplayFormat = 'default'
 ): JalaliDate | GregorianDate | null => {
   let regex: RegExp;

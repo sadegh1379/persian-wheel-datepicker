@@ -83,13 +83,20 @@ function App() {
 
 ## Props
 
+The picker accepts all four supported separators for `value` and `defaultValue`.
+The `displayFormat` prop controls the input text and the string emitted by `onChange`.
+Controlled values are interpreted in the active calendar. An uncontrolled selection
+keeps the same day when switching calendars if that day is within the new year range.
+Invalid or out-of-range values display as empty.
+
 ### datepicker props
 
 | Prop                       | Type                                    | Default                   | Description                                             |
 | -------------------------- | --------------------------------------- | ------------------------- | ------------------------------------------------------- |
-| `value`                    | string                                  | -                         | The selected date in jYYYY/jMM/jDD or YYYY/MM/DD format |
+| `value`                    | string                                  | -                         | Controlled date in the active calendar. Use an empty string to clear it. |
+| `defaultValue`             | string                                  | -                         | Initial date when the picker manages its own value. |
 | `onChange`                 | (date: string) => void                  | -                         | Callback when date changes                              |
-| `minYear`                  | number                                  | jalali(1300) miladi(1500) | Minimum selectable year                                 |
+| `minYear`                  | number                                  | jalali(1300) miladi(1900) | Minimum selectable year, capped at the maximum year. |
 | `maxYear`                  | number                                  | Current year              | Maximum selectable year                                 |
 | `calendarType`             | miladi - jalali                         | jalali                    | Calendar type                                           |
 | `displayFormat`            | 'default' \| 'dash' \| 'dot' \| 'space' | 'default'                 | Date display format with custom separators              |
@@ -226,6 +233,12 @@ function App() {
 --wd-button-secondary-hover-bg: #4b5563;
 --wd-button-secondary-active-bg: #374151;
 ```
+
+## Development checks
+
+Run `npm test` for calendar and component tests, `npm run typecheck` for TypeScript,
+and `npm run build` for the package. Run `npm run storybook` to explore the demos
+and interaction stories in a browser.
 
 ## License
 

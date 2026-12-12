@@ -100,7 +100,7 @@ export const SelectDateAndCheckValue: Story = {
       Array.from(monthItems).map((item: Element) => item.textContent)
     );
 
-    // Select month 06 (خرداد) by clicking on the month wheel item
+    // Select month 03 (خرداد) by clicking on the month wheel item
     const targetMonthItem = Array.from(monthItems).find(
       (item: Element) => item.textContent === 'خرداد'
     );
@@ -767,10 +767,10 @@ export const DisplayFormatMaintainsFormatOnChangeJalali: Story = {
       await new Promise(resolve => setTimeout(resolve, 300));
     }
 
-    // Select month 06 (خرداد)
+    // Select month 06 (شهریور)
     const monthItems = monthWheel.querySelectorAll('.wd-wheel-picker-item-clickable');
     const targetMonthItem = Array.from(monthItems).find(
-      (item: Element) => item.textContent === 'خرداد'
+      (item: Element) => item.textContent === 'شهریور'
     );
     if (targetMonthItem) {
       await userEvent.click(targetMonthItem);
@@ -909,26 +909,29 @@ export const DisplayFormatMaintainsFormatOnChangeGregorian: Story = {
 };
 
 // Test format switching behavior
+const FormatSwitchingExample = (props: DatepickerProps) => {
+  const [format, setFormat] = useState(props.displayFormat);
+  return (
+    <>
+      <DatePicker {...props} displayFormat={format} />
+      <button type="button" onClick={() => setFormat('dash')}>Use dashes</button>
+    </>
+  );
+};
+
 export const DisplayFormatSwitching: Story = {
   args: {
     calendarType: 'jalali',
     displayFormat: 'default',
     value: '1402/05/12'
   },
-  render: args => <DatePicker {...args} />,
+  render: args => <FormatSwitchingExample {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // Check initial value in default format
     const input = await canvas.getByRole('textbox');
-    expect(input).toHaveValue('1402/05/12');
-
-    // This test demonstrates that the component properly handles format changes
-    // The actual format switching would be done by the parent component
-    // changing the displayFormat prop
-
-    // Verify the component renders correctly with the current format
-    expect(input).toBeInTheDocument();
-    expect(input).toHaveValue('1402/05/12');
+    await expect(input).toHaveValue('1402/05/12');
+    await userEvent.click(canvas.getByRole('button', { name: 'Use dashes' }));
+    await expect(input).toHaveValue('1402-05-12');
   }
 };

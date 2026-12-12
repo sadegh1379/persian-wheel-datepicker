@@ -54,9 +54,9 @@
   color: var(--wd-input-text-color);
 }
 
-.wd-input-field:focus {
-  outline: none;
-  box-shadow: none;
+.wd-input-field:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .wd-input-field:disabled {

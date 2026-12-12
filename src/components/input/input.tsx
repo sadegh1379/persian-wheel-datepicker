@@ -4,13 +4,14 @@ import "./input.css";
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, className = "", value, name, rtl = false, ...props }, ref) => {
+    const Container = label ? "label" : "div";
     return (
-      <div
+      <Container
         className={`wd-input-container ${
           rtl ? "wd-input-rtl" : ""
         } ${className}`}
       >
-        {label && <label className="wd-input-label">{label}</label>}
+        {label && <span className="wd-input-label">{label}</span>}
         <input
           ref={ref}
           readOnly
@@ -19,10 +20,12 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           value={value}
           dir={rtl ? "rtl" : "ltr"}
           name={name || 'date'}
+          aria-invalid={error ? true : undefined}
+          aria-description={error}
           {...props}
         />
         {error && <span className="wd-input-error-message">{error}</span>}
-      </div>
+      </Container>
     );
   }
 );

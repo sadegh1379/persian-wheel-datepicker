@@ -1,6 +1,9 @@
 import React from 'react';
+import type { CalendarType } from './datepicker/helper/date-utils';
+import type { DisplayFormat } from './datepicker/helper/format-utils';
 
 interface WheelPickerProps {
+  label: string;
   items: string[];
   onChange?: (item: string) => void;
   value?: string;
@@ -14,7 +17,7 @@ interface WheelPickerProps {
   indicatorBorderWidth?: number;
 }
 
-interface InputProps {
+interface InputProps extends Pick<React.InputHTMLAttributes<HTMLInputElement>, 'onKeyDown' | 'aria-label' | 'aria-haspopup' | 'aria-expanded'> {
   label?: string;
   error?: string;
   className?: string;
@@ -35,6 +38,8 @@ interface ButtonProps {
 }
 
 interface ModalProps {
+  ariaLabel: string;
+  closeLabel: string;
   isOpen: boolean;
   onClose: () => void;
   title?: string;
@@ -45,22 +50,23 @@ interface ModalProps {
   closeIcon?: React.ReactNode;
 }
 
-type DatepickerInputProps = Omit<InputProps, 'onChange' | 'onClick' | 'readOnly' | 'value'>;
-type DatepickerModalProps = Omit<ModalProps, 'isOpen' | 'onClose' | 'children'>;
+type DatepickerInputProps = Omit<InputProps, 'onClick' | 'onKeyDown' | 'value' | 'aria-label' | 'aria-haspopup' | 'aria-expanded'>;
+type DatepickerModalProps = Omit<ModalProps, 'isOpen' | 'onClose' | 'children' | 'ariaLabel' | 'closeLabel'>;
 type DatepickerButtonProps = Omit<ButtonProps, 'onClick' | 'children'>;
 
 interface DatepickerProps
   extends Omit<
     WheelPickerProps,
-    'onChange' | 'defaultValue' | 'items' | 'containerClassName' | 'defaultValue'
+    'onChange' | 'items' | 'containerClassName' | 'label' | 'value'
   > {
   value?: string;
+  defaultValue?: string;
   onChange?: (date: string) => void;
   minYear?: number;
   maxYear?: number;
   className?: string;
-  calendarType?: 'jalali' | 'miladi';
-  displayFormat?: 'default' | 'dash' | 'dot' | 'space';
+  calendarType?: CalendarType;
+  displayFormat?: DisplayFormat;
   input?: DatepickerInputProps;
   modal?: DatepickerModalProps;
   button?: DatepickerButtonProps;

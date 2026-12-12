@@ -8,3 +8,6 @@ tsconfig.json
 .prettierrc.json
 release.js
 vercel.json
+tests/
+storybook-static/
+.playwright-cli/

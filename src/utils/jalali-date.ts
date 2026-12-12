@@ -102,17 +102,15 @@ export function parseJalaliDate(dateString: string): JalaliDate | null {
   const month = parseInt(match[2]);
   const day = parseInt(match[3]);
 
-  if (month < 1 || month > 12) return null;
-  if (day < 1 || day > getDaysInJalaliMonth(year, month)) return null;
-
-  return { year, month, day };
+  const date = { year, month, day };
+  return isValidJalaliDate(date) ? date : null;
 }
 
 // Format Jalali date to string (jYYYY/jMM/jDD format)
 export function formatJalaliDate(date: JalaliDate): string {
   const month = date.month.toString().padStart(2, '0');
   const day = date.day.toString().padStart(2, '0');
-  return `${date.year}/${month}/${day}`;
+  return `${String(date.year).padStart(4, '0')}/${month}/${day}`;
 }
 
 // Get current Jalali date
@@ -123,6 +121,8 @@ export function getCurrentJalaliDate(): JalaliDate {
 
 // Validate Jalali date
 export function isValidJalaliDate(date: JalaliDate): boolean {
+  if (![date.year, date.month, date.day].every(Number.isInteger)) return false;
+  if (date.year < 1 || date.year > 9999) return false;
   if (date.month < 1 || date.month > 12) return false;
   if (date.day < 1 || date.day > getDaysInJalaliMonth(date.year, date.month)) return false;
   return true;

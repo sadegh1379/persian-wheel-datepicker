@@ -1,6 +1,6 @@
 {
   "name": "persian-wheel-datepicker",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A modern, customizable wheel datepicker component for React applications, offering intuitive date selection with a smooth scrolling interface.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -8,7 +8,10 @@
   "scripts": {
     "release": "node release.js",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "build": "rollup -c --bundleConfigAsCjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/datepicker.test.cjs"
   },
   "author": "Buildix Team",
   "license": "ISC",
@@ -28,6 +31,7 @@
     "@types/moment-jalaali": "^0.7.9",
     "@types/react": "^18.3.3",
     "inquirer": "^8.2.6",
+    "jsdom": "^26.1.0",
     "react": "^18.3.1",
     "rollup": "^4.18.1",
     "rollup-plugin-dts": "^6.1.1",

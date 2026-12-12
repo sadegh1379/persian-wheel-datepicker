@@ -7,12 +7,11 @@ const Button: React.FC<ButtonProps> = ({
   className = "",
   children = "",
   onClick,
-  ...props
 }) => {
   const buttonClasses = `wd-button wd-button-${size} ${className}`;
 
   return (
-    <button onClick={onClick} className={buttonClasses} {...props}>
+    <button type="button" onClick={onClick} className={buttonClasses}>
       {children}
     </button>
   );

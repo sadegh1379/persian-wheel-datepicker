@@ -19,6 +19,7 @@
 
 .wd-wheel-picker-scroll {
   overflow-y: scroll;
+  overscroll-behavior-y: contain;
   height: 100%;
 }
 
