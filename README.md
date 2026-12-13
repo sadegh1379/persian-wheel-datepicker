@@ -13,8 +13,8 @@ A modern date picker component with a wheel picker interface, supporting both **
 and **Gregorian (Mialdi)** calendars, with full **RTL support**.
 <br/>
 <br/>
-<a href="https://wheel-datepicker.vercel.app/" target="_blank" rel="noopener noreferrer">
-  <strong>View full documentation on Storybook »</strong>
+<a href="https://wheel-datepicker.vercel.app/docs/" target="_blank" rel="noopener noreferrer">
+  <strong>View documentation »</strong>
 </a>
 <br/>
 <br/>
@@ -77,7 +77,7 @@ function App() {
   onChange={setDate}
   minYear={1350}
   maxYear={1410}
-  inputProps={{ label: 'Custom Year Range' }}
+  input={{ label: 'Custom Year Range' }}
 />
 ```
 
@@ -127,7 +127,7 @@ Invalid or out-of-range values display as empty.
 | `visibleCount`             | 1, 3, 5 , 7                             | 3                         | Count of visible item in Calendar                       |
 | `itemHeight`               | number                                  | 40px                      | Height of calendar item                                 |
 | `indicatorBorderColor`     | string                                  | #e0e0e0                   | Indicator top and bottom border color                   |
-| `indicatorBorderWidth`     | string                                  | 1px                       | Indicator top and bottom border width                   |
+| `indicatorBorderWidth`     | number                                  | 1                         | Indicator top and bottom border width in pixels         |
 | `className`                | string                                  | -                         | Additional CSS class for the component                  |
 | `indicatorClassName`       | string                                  | -                         | Additional CSS class for the component                  |
 | `scrollContainerClassName` | string                                  | -                         | Additional CSS class for the component                  |
@@ -260,9 +260,11 @@ Invalid or out-of-range values display as empty.
 
 ## Development checks
 
-Run `npm test` for calendar and component tests, `npm run typecheck` for TypeScript,
-and `npm run build` for the package. Run `npm run storybook` to explore the demos
-and interaction stories in a browser.
+- `npm run dev:site` starts the English and Persian demo and documentation pages.
+- `npm run build:site` builds the static site into `docs-site/dist` for Vercel.
+
+Run `npm test` for the Vitest calendar and component tests, `npm run typecheck`
+for TypeScript, and `npm run build` for the package.
 
 ## License
 

@@ -10,11 +10,11 @@ export default defineConfig([
     extends: [tseslint.configs.recommended],
   },
   {
-    files: ['.storybook/**/*.ts', 'release.js', 'rollup.config.js', 'tests/**/*.cjs'],
+    files: ['release.js', 'rollup.config.js'],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['tests/**/*.cjs'],
-    languageOptions: { globals: { window: 'readonly', document: 'readonly' } },
+    files: ['tests/**/*.mjs'],
+    languageOptions: { globals: globals.browser },
   },
 ]);
