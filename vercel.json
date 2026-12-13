@@ -5,5 +5,8 @@
   "installCommand": "npm ci",
   "framework": null,
   "outputDirectory": "docs-site/dist",
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/fa/", "destination": "/", "permanent": true }
+  ]
 }

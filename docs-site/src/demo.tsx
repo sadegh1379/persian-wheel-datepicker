@@ -3,20 +3,17 @@ import { WheelDatePicker, WheelTimePicker } from '../../src';
 import { HomeSpiral } from './home-spiral';
 import { useSheetMotion } from './sheet-motion';
 import { CopyButton, installCommand } from './ui';
-import type { Locale } from './ui';
 
 const demos = [
-  { kind: 'jalali', title: 'Jalali date', fa: 'تاریخ شمسی' },
-  { kind: 'miladi', title: 'Gregorian date', fa: 'تاریخ میلادی' },
-  { kind: 'time', title: '24-hour time', fa: 'زمان ۲۴ ساعته' },
+  { kind: 'jalali', title: 'Jalali date' },
+  { kind: 'miladi', title: 'Gregorian date' },
+  { kind: 'time', title: '24-hour time' },
 ] as const;
 
-function Phone({ demo, locale }: { demo: typeof demos[number]; locale: Locale }) {
+function Phone({ demo }: { demo: typeof demos[number] }) {
   const screen = useRef<HTMLDivElement>(null);
-  const rtl = demo.kind === 'jalali' || locale === 'fa';
-  const caption = locale === 'fa' ? demo.fa : demo.title;
-  const time = demo.kind === 'time';
-  const input = { label: rtl ? (time ? 'زمان' : 'تاریخ') : (time ? 'Time (24-hour)' : 'Date') };
+  const rtl = demo.kind === 'jalali';
+  const input = { label: rtl ? 'تاریخ' : (demo.kind === 'time' ? 'Time (24-hour)' : 'Date') };
   const modal = { placement: 'bottom' } as const;
   useSheetMotion(screen);
 
@@ -32,24 +29,23 @@ function Phone({ demo, locale }: { demo: typeof demos[number]; locale: Locale })
               <span className="phone-battery" />
             </span>
           </div>
-          <div className="phone-form" dir={rtl ? 'rtl' : 'ltr'}>
+          <div className="phone-form" lang={rtl ? 'fa' : 'en'} dir={rtl ? 'rtl' : 'ltr'}>
             <div className="phone-form-title" aria-hidden="true">{rtl ? 'فرم نمونه' : 'Sample form'}</div>
             <div className="form-placeholder" aria-hidden="true">{rtl ? 'نام' : 'Name'}</div>
             <div className="form-placeholder" aria-hidden="true">{rtl ? 'ایمیل' : 'Email'}</div>
             {demo.kind === 'time'
-              ? <WheelTimePicker locale={locale} defaultValue="14:30" input={input} modal={modal} />
+              ? <WheelTimePicker locale="en" defaultValue="14:30" input={input} modal={modal} />
               : <WheelDatePicker calendarType={demo.kind} defaultValue={demo.kind === 'jalali' ? '1405/01/25' : '2026/04/14'} maxYear={demo.kind === 'jalali' ? 1406 : 2027} input={input} modal={modal} />}
           </div>
         </div>
       </div>
-      <figcaption>{caption}</figcaption>
+      <figcaption>{demo.title}</figcaption>
     </figure>
   );
 }
 
-export function Demo({ locale, docsUrl }: { locale: Locale; docsUrl: string }) {
+export function Demo() {
   const phoneGrid = useRef<HTMLElement>(null);
-  const fa = locale === 'fa';
 
   useEffect(() => {
     const grid = phoneGrid.current;
@@ -72,20 +68,20 @@ export function Demo({ locale, docsUrl }: { locale: Locale; docsUrl: string }) {
     <main id="main" className="demo-page">
       <HomeSpiral />
       <section className="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">{fa ? 'انتخاب‌گر چرخشی تاریخ و زمان' : 'Persian Wheel Datepicker'}</h1>
-        <p className="hero-subtitle">{fa ? 'انتخاب تاریخ شمسی و میلادی در React' : 'Jalali and Gregorian date pickers for React'}</p>
-        <p className="hero-features">{fa ? 'زمان ۲۴ ساعته · TypeScript · پشتیبانی از راست‌به‌چپ' : '24-hour time · TypeScript · RTL support'}</p>
+        <h1 id="hero-title">Persian Wheel Datepicker</h1>
+        <p className="hero-subtitle">Jalali and Gregorian date pickers for React</p>
+        <p className="hero-features">24-hour time · TypeScript · RTL support</p>
         <div className="hero-actions">
-          <a className="get-started" href={docsUrl}>{fa ? 'شروع کنید' : 'Get started'}</a>
-          <CopyButton value={installCommand} locale={locale}>
+          <a className="get-started" href="/docs/">Get started</a>
+          <CopyButton value={installCommand} locale="en">
             <code dir="ltr"><span>npm install</span> persian-wheel-datepicker</code>
           </CopyButton>
         </div>
       </section>
-      <section className="phone-grid" ref={phoneGrid} aria-label={fa ? 'دموهای تعاملی' : 'Interactive picker demos'}>
-        {demos.map((demo) => <Phone key={demo.kind} demo={demo} locale={locale} />)}
+      <section className="phone-grid" ref={phoneGrid} aria-label="Interactive picker demos">
+        {demos.map((demo) => <Phone key={demo.kind} demo={demo} />)}
       </section>
-      <p className="demo-hint">{fa ? 'برای باز کردن انتخاب‌گر، روی فیلد آن بزنید.' : 'Tap a field to open its picker.'}</p>
+      <p className="demo-hint">Tap a field to open its picker.</p>
     </main>
   );
 }

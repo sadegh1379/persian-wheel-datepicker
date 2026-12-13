@@ -206,7 +206,6 @@ code[dir="ltr"] { unicode-bidi: isolate; }
   line-height: 1.06;
   text-wrap: balance;
 }
-html[lang="fa"] .hero h1 { letter-spacing: 0; line-height: 1.24; }
 .hero-subtitle { margin: .75rem 0 0; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 490; }
 .hero-features { margin: .35rem 0 0; color: var(--muted); font-size: clamp(.9rem, 1.6vw, 1.05rem); }
 .hero-actions {

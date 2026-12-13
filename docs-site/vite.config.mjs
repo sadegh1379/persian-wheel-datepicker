@@ -12,7 +12,7 @@ export default defineConfig({
       input: {
         demo: page('./index.html'),
         docs: page('./docs/index.html'),
-        demoFa: page('./fa/index.html'),
+        legacyFaHome: page('./fa/index.html'),
         docsFa: page('./fa/docs/index.html'),
       },
     },
