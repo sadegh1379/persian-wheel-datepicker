@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -24,3 +26,42 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:site
+
+  publish:
+    if: github.event_name == 'push'
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run build
+      - name: Check whether version is published
+        id: npm-version
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+
+          const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          const url = `https://registry.npmjs.org/${encodeURIComponent(name)}/${encodeURIComponent(version)}`;
+          const response = await fetch(url);
+
+          if (response.status === 200) {
+            console.log(`${name}@${version} is already published.`);
+          } else if (response.status === 404) {
+            appendFileSync(process.env.GITHUB_OUTPUT, 'unpublished=true\n');
+          } else {
+            throw new Error(`npm registry returned HTTP ${response.status} for ${name}@${version}.`);
+          }
+          JS
+      - if: steps.npm-version.outputs.unpublished == 'true'
+        run: npm publish
