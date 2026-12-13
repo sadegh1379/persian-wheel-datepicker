@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://persian-wheel-datepicker.vercel.app/">Live Demo</a> -
-  <a href="https://persian-wheel-datepicker.vercel.app/docs/">Docs</a>
+  <a href="https://persian-wheel-datepicker.vercel.app/">Docs</a>
 </p>
 
 <p align="center">
