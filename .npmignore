@@ -3,14 +3,13 @@ src
 rollup.config.js
 tsconfig.json
 .gitignore
-.storybook/
 .vscode/
 .prettierrc.json
 release.js
 vercel.json
 tests/
-storybook-static/
 .playwright-cli/
 .github/
 .husky/
 eslint.config.mjs
+docs-site/

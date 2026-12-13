@@ -1,50 +1,31 @@
-﻿const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { after, afterEach, test } = require('node:test');
-const ts = require('typescript');
-const { JSDOM } = require('jsdom');
-
-for (const extension of ['.ts', '.tsx']) {
-  require.extensions[extension] = (module, filename) => {
-    const { outputText } = ts.transpileModule(readFileSync(filename, 'utf8'), {
-      fileName: filename,
-      compilerOptions: {
-        module: ts.ModuleKind.CommonJS,
-        jsx: ts.JsxEmit.ReactJSX,
-        esModuleInterop: true
-      }
-    });
-    module._compile(outputText, filename);
-  };
-}
-require.extensions['.css'] = () => {};
-
-const dom = new JSDOM('<!doctype html><html><body></body></html>');
-global.window = dom.window;
-global.document = dom.window.document;
-global.HTMLElement = dom.window.HTMLElement;
-global.IS_REACT_ACT_ENVIRONMENT = true;
-
-const { act, createElement: h } = require('react');
-const { createRoot } = require('react-dom/client');
-const { WheelDatePicker, WheelTimePicker } = require('../src/index');
-const Wheel = require('../src/components/wheel-picker/wheel-picker').default;
-const Modal = require('../src/components/modal/modal').default;
-const Input = require('../src/components/input/input').default;
-const Button = require('../src/components/button/button').default;
-const gregorian = require('../src/utils/gregorian-date');
-const jalali = require('../src/utils/jalali-date');
-const { parseDate, clampDate } = require('../src/components/datepicker/helper/date-utils');
-const { formatDateWithCustomFormat } = require('../src/components/datepicker/helper/format-utils');
-const { generateYears, generateDays } = require('../src/components/datepicker/helper/wheel-utils');
-const { DEFAULT_MIN_YEARS, jalaliMonths, gregorianMonths } = require('../src/components/datepicker/constants/constants');
+// @vitest-environment jsdom
+import assert from 'node:assert/strict';
+import { act, createElement as h } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterAll, afterEach, beforeAll, test, vi } from 'vitest';
+import { WheelDatePicker, WheelTimePicker } from '../src/index';
+import Wheel from '../src/components/wheel-picker/wheel-picker';
+import Modal from '../src/components/modal/modal';
+import Input from '../src/components/input/input';
+import Button from '../src/components/button/button';
+import * as gregorian from '../src/utils/gregorian-date';
+import * as jalali from '../src/utils/jalali-date';
+import { parseDate, clampDate } from '../src/components/datepicker/helper/date-utils';
+import { formatDateWithCustomFormat } from '../src/components/datepicker/helper/format-utils';
+import { generateYears, generateDays } from '../src/components/datepicker/helper/wheel-utils';
+import { DEFAULT_MIN_YEARS, jalaliMonths, gregorianMonths } from '../src/components/datepicker/constants/constants';
 
 const cleanups = [];
+beforeAll(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+});
 afterEach(() => {
   while (cleanups.length) cleanups.pop()();
   document.body.style.overflow = '';
 });
-after(() => dom.window.close());
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
 
 function mount(element) {
   const container = document.body.appendChild(document.createElement('div'));
