@@ -11,3 +11,6 @@ vercel.json
 tests/
 storybook-static/
 .playwright-cli/
+.github/
+.husky/
+eslint.config.mjs

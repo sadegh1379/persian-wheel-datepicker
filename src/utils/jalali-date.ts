@@ -11,7 +11,7 @@ export function gregorianToJalali(gy: number, gm: number, gd: number): JalaliDat
   const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
   let jy = gy <= 1600 ? 0 : 979;
   gy -= gy <= 1600 ? 621 : 1600;
-  let gy2 = gm > 2 ? gy + 1 : gy;
+  const gy2 = gm > 2 ? gy + 1 : gy;
   let days =
     365 * gy +
     parseInt(String((gy2 + 3) / 4)) -
@@ -26,8 +26,8 @@ export function gregorianToJalali(gy: number, gm: number, gd: number): JalaliDat
   days %= 1461;
   jy += parseInt(String((days - 1) / 365));
   if (days > 365) days = (days - 1) % 365;
-  let jm = days < 186 ? 1 + parseInt(String(days / 31)) : 7 + parseInt(String((days - 186) / 30));
-  let jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+  const jm = days < 186 ? 1 + parseInt(String(days / 31)) : 7 + parseInt(String((days - 186) / 30));
+  const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
   return { year: jy, month: jm, day: jd };
 }
 
@@ -60,7 +60,7 @@ export function jalaliToGregorian(
     days = (days - 1) % 365;
   }
   let gd = days + 1;
-  let sal_a = [
+  const sal_a = [
     0,
     31,
     (gy % 4 == 0 && gy % 100 != 0) || gy % 400 == 0 ? 29 : 28,

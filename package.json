@@ -6,10 +6,12 @@
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "scripts": {
+    "prepare": "husky",
     "release": "node release.js",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "build": "rollup -c --bundleConfigAsCjs",
+    "lint": "eslint src tests .storybook release.js rollup.config.js",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/datepicker.test.cjs"
   },
@@ -19,6 +21,7 @@
     "access": "public"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@rollup/plugin-commonjs": "^26.0.1",
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-terser": "^0.4.4",
@@ -30,6 +33,9 @@
     "@storybook/testing-library": "^0.2.1",
     "@types/moment-jalaali": "^0.7.9",
     "@types/react": "^18.3.3",
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
+    "husky": "^9.1.7",
     "inquirer": "^8.2.6",
     "jsdom": "^26.1.0",
     "react": "^18.3.1",
@@ -39,7 +45,8 @@
     "rollup-plugin-postcss": "^4.0.2",
     "storybook": "^9.0.18",
     "tslib": "^2.6.3",
-    "typescript": "^5.5.3"
+    "typescript": "^5.5.3",
+    "typescript-eslint": "^8.75.0"
   },
   "repository": {
     "type": "git",
